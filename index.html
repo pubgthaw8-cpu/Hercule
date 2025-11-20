@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPN ချိတ်ဆက်မှု အခြေအနေ</title>
+    <style>
+        /* အခြေခံ စတိုင်များ */
+        body {
+            font-family: 'Myanmar Sans Pro', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .screen-container {
+            width: 100%;
+            max-width: 450px; 
+            height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            background-color: white;
+            overflow: hidden;
+        }
+
+        /* စခရင် အပိုင်းများအတွက် စတိုင် */
+        .screen {
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.4s ease-in-out, background-color 0.4s ease;
+            text-align: center;
+        }
+
+        /* ပထမဆုံး စခရင် (Intro) - အစပိုင်း ဒီဇိုင်း */
+        #intro-screen {
+            transform: translateX(0);
+            background-color: #e6f0ff;
+        }
+        .intro-content {
+            padding-top: 100px;
+        }
+        .intro-content h1 {
+            color: #0056b3;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        .intro-content p {
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 40px;
+        }
+        .cta-button {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        
+        /* ဒုတိယ စခရင် (Connect VPN) - မချိတ်ဆက်မီ */
+        #connect-screen {
+            transform: translateX(100%);
+            background-color: white;
+        }
+        .connect-content {
+            padding-top: 50px;
+        }
+        .connect-content h2 {
+            color: #0056b3;
+            margin-bottom: 30px;
+        }
+        .region-info {
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 40px;
+        }
+
+        /* VPN ဖွင့်/ပိတ် ခလုတ် (မချိတ်ဆက်မီ) */
+        #vpn-toggle-button {
+            width: 180px;
+            height: 180px;
+            background-color: #f44336; /* အနီရောင် = မချိတ်ရသေး */
+            color: white;
+            border: 10px solid #ffccbc;
+            border-radius: 50%;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 40px auto;
+            cursor: pointer;
+            transition: background-color 0.5s ease, border-color 0.5s ease, transform 0.5s ease;
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* ချိတ်ဆက်ပြီးသည့် နောက်ခံ စတိုင် (Full Screen) */
+        .connected-state {
+            background-color: #4CAF50 !important; /* အစိမ်းရောင် */
+            color: white !important;
+        }
+
+        /* ချိတ်ဆက်ပြီးသည့် VPN ခလုတ် စတိုင် */
+        #vpn-toggle-button.connected {
+            background-color: white;
+            color: #4CAF50; /* အစိမ်းရောင်စာသား */
+            border-color: #c8e6c9;
+            animation: none;
+            /* ချိတ်ဆက်ပြီးသည့်အခါ လိုဂိုကို ကြီးမားအောင် ပြောင်းလဲရန် */
+            transform: scale(1.1);
+        }
+        
+        /* ချိတ်ဆက်ပြီးသည့် အချက်အလက်များ */
+        .connection-details {
+            margin-top: 30px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.2); /* နောက်ခံအရောင်နုနုလေး */
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        .connected-state .connection-details {
+            opacity: 1;
+        }
+        .detail-row {
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        /* Animation */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        /* စခရင်များ ကူးပြောင်းမှု */
+        .show-connect {
+            transform: translateX(-100%) !important;
+        }
+        .show-connect + #connect-screen {
+            transform: translateX(0) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen-container">
+
+        <div id="intro-screen" class="screen">
+            <div class="intro-content">
+                <h1>အင်တာနက် လုံခြုံရေး နှင့် လွတ်လပ်မှုကို ပြန်လည်ရယူပါ</h1>
+                <p>မြန်နှုန်းမြင့်၊ လုံခြုံစိတ်ချရပြီး မှတ်တမ်းမထားသော ကျွန်ုပ်တို့၏ VPN ဖြင့် အင်တာနက်ကို လုံလုံခြုံခြုံ ရှာဖွေပါ။</p>
+                <button id="start-button" class="cta-button">ယခုဘဲစတင်အသုံးပြုပါ</button>
+            </div>
+        </div>
+
+        <div id="connect-screen" class="screen">
+            <div class="connect-content">
+                <h2 id="screen-title">VPN ချိတ်ဆက်ရန်</h2>
+                <p class="region-info" id="region-display">လက်ရှိ ရွေးချယ်ထားသော တည်နေရာ- **Japan 🇯🇵 (Tokyo)**</p>
+                
+                <div id="vpn-toggle-button">
+                    <span id="vpn-icon">🔒</span>
+                    <span id="vpn-status-text">ချိတ်ဆက်ရန် အဆင်သင့်</span>
+                </div>
+                
+                <div id="status-message">
+                    VPN မချိတ်ဆက်ရသေးပါ...
+                </div>
+
+                <div class="connection-details" id="details-section">
+                    <div class="detail-row">
+                        <strong>ချိတ်ဆက်မှု အခြေအနေ:</strong> <span id="conn-status">အသင့်အနေအထား</span>
+                    </div>
+                    <div class="detail-row">
+                        <strong>တည်နေရာ:</strong> <span id="conn-region">Japan (Tokyo)</span>
+                    </div>
+                    <div class="detail-row">
+                        <strong>သင့် IP:</strong> <span id="conn-ip">--.---.---.--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const startButton = document.getElementById('start-button');
+            const introScreen = document.getElementById('intro-screen');
+            const connectScreen = document.getElementById('connect-screen');
+            const toggleButton = document.getElementById('vpn-toggle-button');
+            const statusMessage = document.getElementById('status-message');
+            const detailsSection = document.getElementById('details-section');
+            const vpnStatusText = document.getElementById('vpn-status-text');
+            const vpnIcon = document.getElementById('vpn-icon');
+            const connStatus = document.getElementById('conn-status');
+            const connIp = document.getElementById('conn-ip');
+            const screenTitle = document.getElementById('screen-title');
+            
+            let isConnected = false;
+
+            // 1. "ယခုဘဲစတင်အသုံးပြုပါ" ကိုနှိပ်ပါက စခရင်ပြောင်းလဲခြင်း
+            startButton.addEventListener('click', function() {
+                introScreen.classList.add('show-connect');
+            });
+
+            // 2. VPN ချိတ်ဆက်ရန် ခလုတ်ကို နှိပ်လိုက်သောအခါ လုပ်ဆောင်ချက်
+            toggleButton.addEventListener('click', function() {
+                if (isConnected) {
+                    // ချိတ်ဆက်မှု ဖြုတ်ပါ
+                    connectScreen.classList.remove('connected-state');
+                    toggleButton.classList.remove('connected');
+                    
+                    screenTitle.textContent = 'VPN ချိတ်ဆက်ရန်';
+                    vpnIcon.textContent = '🔒';
+                    vpnStatusText.textContent = 'ချိတ်ဆက်ရန် အဆင်သင့်';
+                    statusMessage.textContent = 'VPN မချိတ်ဆက်ရသေးပါ...';
+                    
+                    connStatus.textContent = 'အသင့်အနေအထား';
+                    connIp.textContent = '--.---.---.--';
+                    detailsSection.style.opacity = '0'; // အချက်အလက်များ ပြန်ဖျောက်
+                    
+                    isConnected = false;
+                    toggleButton.style.animation = 'pulse 1.5s infinite'; // Animation ပြန်စ
+
+                } else {
+                    // VPN ချိတ်ဆက်နေသည်ဟု ယူဆပါ
+                    screenTitle.textContent = 'VPN ချိတ်ဆက်နေသည်...';
+                    statusMessage.textContent = 'ချိတ်ဆက်နေသည်... ကျေးဇူးပြု၍ စောင့်ဆိုင်းပါ...';
+                    toggleButton.style.animation = 'none'; 
+                    toggleButton.style.backgroundColor = '#FFC107'; // အဝါရောင် (ချိတ်ဆက်နေဆဲ)
+
+                    // 1.5 စက္ကန့်အကြာတွင် အောင်မြင်စွာ ချိတ်ဆက်ပါ
+                    setTimeout(() => {
+                        // ချိတ်ဆက်ပြီးသည့် အခြေအနေ
+                        connectScreen.classList.add('connected-state'); // Full Screen အစိမ်းရောင်
+                        toggleButton.classList.add('connected');
+                        
+                        screenTitle.textContent = 'လုံခြုံစွာ ချိတ်ဆက်ပြီးပါပြီ!';
+                        vpnIcon.textContent = '✅'; // အောင်မြင်ကြောင်း လိုဂို
+                        vpnStatusText.textContent = 'ရပ်တန့်ရန် နှိပ်ပါ';
+                        statusMessage.textContent = 'VPN ချိတ်ဆက်မှု အောင်မြင်ပါပြီ။';
+                        
+                        connStatus.textContent = '✅ လုံခြုံစွာ ချိတ်ဆက်ပြီး';
+                        connIp.textContent = '104.28.2.14'; // ဥပမာ IP (Japan Region IP ပုံစံ)
+                        
+                        isConnected = true;
+                        detailsSection.style.opacity = '1'; // အချက်အလက်များ ပြသ
+                    }, 1500); 
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
